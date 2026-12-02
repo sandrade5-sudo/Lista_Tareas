@@ -5,6 +5,7 @@
     <meta name="viewport" content="whidth=divice_width, initial-scale="1.0">
     <title>LISTA DE TAREAS</title>
     <link rel="stylesheet" href="style.css">
+    <link rel="manifest" href="manifest.json">
 </head>
 <body>
     <div class="container">
@@ -19,5 +20,10 @@
     </div>
         </div>
         <script src="script.js"></script>
+    <script> 
+    if('serviceWorker' in navigator){
+        navigator.serviceWorker.register('sw.js');
+    }
+    </script>
 </body>
 </html>
