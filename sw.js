@@ -2,7 +2,7 @@ const CACHE = 'mi-app-v2';
 const ARCHIVOS = [
   './',
   './index.html',
-  './style.CSS',
+  './style.css',
   './script.js',
   './Icono-192.png',
   './Icono-512.png'
