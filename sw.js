@@ -1,4 +1,4 @@
-const CACHE = 'lista-web';
+const CACHE = 'lista-web-v2';
 const ARCHIVOS = [
   './',
   './index.html',
@@ -6,7 +6,10 @@ const ARCHIVOS = [
   './script.js',
   './manifest.json',
   './Icono-192.png',
-  './Icono-512.png'
+  './Icono-512.png',
+  './imagenes/img1.png',
+  './imagenes/img2.png',
+  './imagenes/img3.png'
 ];
 
 self.addEventListener('install', (e) => {
