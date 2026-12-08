@@ -1,9 +1,10 @@
-const CACHE = 'mi-app-v2';
+const CACHE = 'mi-app-v3';
 const ARCHIVOS = [
   './',
   './index.html',
   './style.css',
   './script.js',
+  './manifest.json',
   './Icono-192.png',
   './Icono-512.png'
 ];
@@ -27,7 +28,6 @@ self.addEventListener('activate', (e) => {
 self.addEventListener('fetch', (e) => {
   const url = new URL(e.request.url);
 
-  // Deja pasar peticiones hacia Firebase / Google sin tocarlas con Cache Storage
   if (url.origin !== self.location.origin) {
     return;
   }
