@@ -7,8 +7,6 @@ import {
   updateDoc,
   deleteDoc,
   doc,
-  query,
-  orderBy,
   serverTimestamp
 } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js";
 
@@ -32,9 +30,10 @@ const listContainer = document.getElementById('list-container');
 const emptyMessage = document.createElement('p');
 emptyMessage.textContent = 'No tienes nada pendiente';
 emptyMessage.className = 'message';
-listContainer.parentElement.appendChild(emptyMessage);
+listContainer?.parentElement?.appendChild(emptyMessage);
 
 function showMessage() {
+  if (!emptyMessage || !listContainer) return;
   emptyMessage.style.display = listContainer.children.length === 0 ? 'block' : 'none';
 }
 
@@ -55,60 +54,89 @@ function renderTaskItem({ id, titulo, completada }) {
 }
 
 async function addTask() {
+  if (!inputBox) {
+    console.error("No se encontró #input-box en el HTML");
+    return;
+  }
+
   const task = inputBox.value.trim();
   if (!task) {
     alert('Debes de escribir algo!');
     return;
   }
 
-  inputBox.value = '';
+  try {
+    inputBox.value = '';
 
-  const docRef = await addDoc(tareasRef, {
-    Titulo: task,
-    completada: false,
-    creadaEn: serverTimestamp()
-  });
+    const docRef = await addDoc(tareasRef, {
+      Titulo: task,
+      completada: false,
+      creadaEn: serverTimestamp()
+    });
 
-  renderTaskItem({ id: docRef.id, titulo: task, completada: false });
-  showMessage();
+    renderTaskItem({ id: docRef.id, titulo: task, completada: false });
+    showMessage();
+  } catch (error) {
+    console.error("Error al guardar tarea en Firestore:", error);
+    alert("No se pudo guardar la tarea. Revisa la consola.");
+  }
 }
 
 window.addTask = addTask;
 
-listContainer.addEventListener('click', async (e) => {
+listContainer?.addEventListener('click', async (e) => {
   const li = e.target.closest('li');
   if (!li) return;
   const taskId = li.dataset.id;
 
-  if (e.target.classList.contains('delete-btn')) {
-    li.remove();
-    showMessage();
-    if (taskId) {
-      await deleteDoc(doc(db, "Tareas", taskId));
+  try {
+    if (e.target.classList.contains('delete-btn')) {
+      li.remove();
+      showMessage();
+      if (taskId) {
+        await deleteDoc(doc(db, "Tareas", taskId));
+      }
+    } else if (e.target.tagName === 'LI') {
+      const isChecked = li.classList.toggle('checked');
+      if (taskId) {
+        await updateDoc(doc(db, "Tareas", taskId), {
+          completada: isChecked
+        });
+      }
     }
-  } else if (e.target.tagName === 'LI') {
-    const isChecked = li.classList.toggle('checked');
-    if (taskId) {
-      await updateDoc(doc(db, "Tareas", taskId), {
-        completada: isChecked
-      });
-    }
+  } catch (error) {
+    console.error("Error al actualizar/borrar tarea:", error);
   }
 });
 
 async function showTask() {
+  if (!listContainer) return;
   listContainer.innerHTML = '';
-  const q = query(tareasRef, orderBy("creadaEn", "asc"));
-  const snapshot = await getDocs(q);
 
-  snapshot.forEach((docSnap) => {
-    const data = docSnap.data();
-    renderTaskItem({
-      id: docSnap.id,
-      titulo: data.Titulo || '',
-      completada: Boolean(data.completada)
+  try {
+    const snapshot = await getDocs(tareasRef);
+    const docs = [];
+
+    snapshot.forEach((docSnap) => {
+      docs.push({ id: docSnap.id, ...docSnap.data() });
     });
-  });
+
+    docs.sort((a, b) => {
+      const timeA = a.creadaEn?.toMillis ? a.creadaEn.toMillis() : 0;
+      const timeB = b.creadaEn?.toMillis ? b.creadaEn.toMillis() : 0;
+      return timeA - timeB;
+    });
+
+    docs.forEach((data) => {
+      renderTaskItem({
+        id: data.id,
+        titulo: data.Titulo || '',
+        completada: Boolean(data.completada)
+      });
+    });
+  } catch (error) {
+    console.error("Error al cargar tareas de Firestore:", error);
+  }
 
   showMessage();
 }
