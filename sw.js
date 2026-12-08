@@ -1,4 +1,4 @@
-const CACHE = 'mi-app-v3';
+const CACHE = 'lista-web';
 const ARCHIVOS = [
   './',
   './index.html',
