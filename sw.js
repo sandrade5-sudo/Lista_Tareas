@@ -1,4 +1,4 @@
-const CACHE = 'lista-web-v2';
+const CACHE = 'lista-web-v3';
 const ARCHIVOS = [
   './',
   './index.html',
