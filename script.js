@@ -25,6 +25,7 @@ const db = getFirestore(app);
 const tareasRef = collection(db, "Tareas");
 
 const inputBox = document.getElementById('input-box');
+const addBtn = document.getElementById('add-btn');
 const listContainer = document.getElementById('list-container');
 
 const emptyMessage = document.createElement('p');
@@ -63,7 +64,7 @@ async function addTask() {
     return;
   }
 
-  inputBox.value = '';
+  if (addBtn) addBtn.disabled = true;
 
   try {
     const docRef = await addDoc(tareasRef, {
@@ -72,15 +73,30 @@ async function addTask() {
       creadaEn: serverTimestamp()
     });
 
+    inputBox.value = '';
     renderTaskItem({ id: docRef.id, titulo: task, completada: false });
     showMessage();
   } catch (err) {
     console.error('Error al guardar en Firestore:', err);
-    alert('No se pudo guardar la tarea en la base de datos.');
+    alert(`No se pudo guardar la tarea: ${err.message}`);
+  } finally {
+    if (addBtn) addBtn.disabled = false;
   }
 }
 
 window.addTask = addTask;
+
+if (addBtn) {
+  addBtn.addEventListener('click', addTask);
+}
+
+if (inputBox) {
+  inputBox.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') {
+      addTask();
+    }
+  });
+}
 
 if (listContainer) {
   listContainer.addEventListener('click', async (e) => {
